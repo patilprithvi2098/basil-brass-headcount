@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": { "api/**": { "maxDuration": 300, "excludeFiles": "{public,test,tests}/**" } }
+  "functions": { "api/**": { "maxDuration": 240, "excludeFiles": "{public,test,tests}/**" } }
 }
