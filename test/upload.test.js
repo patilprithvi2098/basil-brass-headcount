@@ -44,3 +44,17 @@ test('non-Excel and missing files get a clear error, not a crash', async () => {
   assert.equal((await post(null)).status, 400);
   assert.equal((await post(Buffer.alloc(1_100_000))).status, 413);
 });
+
+test('header spellings and VIP values a host might use are accepted', async () => {
+  const [, event] = await sheets();
+  const guests = { sheet: 'guests', data: [['Guest ID', 'Name', 'Email', 'VIP'], ['G001', 'A', 'a@b.com', 'TRUE'], ['G002', 'B', 'b@b.com', null], ['G003', 'C', 'c@b.com', 'n']] };
+  const r = validate([guests, event]);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.guests.map((g) => g.vip), [true, false, false]);
+});
+
+test('a bad file still names the host to tell, when the Event sheet allows it', async () => {
+  const [guests, event] = await sheets();
+  const r = validate([{ ...guests, data: [guests.data[0]] }, event]);
+  assert.deepEqual(r.contact, { code: 'EV-01', host_email: 'host@example.com' });
+});

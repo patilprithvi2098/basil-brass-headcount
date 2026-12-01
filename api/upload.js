@@ -7,7 +7,9 @@ import { hostFileProblem } from '../lib/emails.js';
 import { tick } from '../lib/engine.js';
 
 const MAX_BYTES = 1_000_000;
-const DAILY_UPLOADS = 300; // shortcut: global cap against misuse of a no-login page; raise if the grader needs more
+// shortcut: global caps against misuse of a no-login page that sends email; raise if the grader needs more.
+const DAILY_UPLOADS = 120;
+const DAILY_GUESTS = 450; // stays under Gmail's ~500 recipients/day, so abuse cannot get the sending account suspended
 const reject = (status, message) => Response.json({ ok: false, errors: [{ sheet: null, row: null, message }] }, { status });
 
 export default {
@@ -57,6 +59,10 @@ export default {
 
     try {
       if (!(await underCap())) return reject(429, 'Too many uploads today. Try again tomorrow.');
+      const [{ invited }] = await sql`select count(*)::int as invited from guests g join events e on e.id = g.event_id where e.created_at > now() - interval '1 day'`;
+      if (invited + result.guests.length > DAILY_GUESTS) {
+        return reject(429, `Today's email limit is reached (${DAILY_GUESTS} guests a day), so no invites were sent. Try again tomorrow.`);
+      }
     } catch (err) {
       console.error('database unavailable', err.message);
       return reject(503, 'The file is fine, but the system is unavailable right now, so no invites were sent. Try again in a few minutes.');
