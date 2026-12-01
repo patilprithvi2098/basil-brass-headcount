@@ -2,7 +2,7 @@
 
 Upload an event's guest list (Excel template with `Guests` and `Event` sheets) and get it checked before anyone is emailed.
 
-Live: https://basil-brass-headcount.vercel.app
+Live: https://basil-brass-headcount-cyan.vercel.app
 
 Status: file checking only. Emailing, reply reading and the headcount report are not built yet.
 
