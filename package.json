@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "dev": "node dev.js",
+    "dev": "node --env-file-if-exists=.env.local dev.js",
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report"
   },
