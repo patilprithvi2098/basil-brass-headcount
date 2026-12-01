@@ -9,3 +9,4 @@ DESIGN.md
 test-results/
 playwright-report/
 .DS_Store
+.vercel
