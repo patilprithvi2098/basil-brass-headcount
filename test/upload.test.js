@@ -22,7 +22,7 @@ test('the official template is accepted', async () => {
 
 test('missing sheet, empty list, missing emails are named', async () => {
   const [guests, event] = await sheets();
-  assert.match(validate([guests]).errors[0].message, /"Event" sheet is missing/);
+  assert.deepEqual(validate([guests]).errors.map((e) => e.message), ['The "Event" sheet is missing.']);
   assert.match(validate([{ ...guests, data: [guests.data[0]] }, event]).errors[0].message, /empty/);
 
   const noEmail = { ...guests, data: [guests.data[0], ['G001', 'Neha', null, 'Yes']] };
