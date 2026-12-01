@@ -4,7 +4,7 @@ Upload an event's guest list (Excel template with `Guests` and `Event` sheets) a
 
 Live: https://basil-brass-headcount-cyan.vercel.app
 
-Status: file checking only. Emailing, reply reading and the headcount report are not built yet.
+Status: upload, file checks, invites, reminders, Claude reply reading, seat allocation, final headcount and VIP escalation emails.
 
     npm install
     npm test

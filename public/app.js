@@ -22,7 +22,7 @@ function showErrors(errors) {
   result.replaceChildren(box);
 }
 
-function showEvent({ event, guests }) {
+function showEvent({ event, guests, closesAt }) {
   const box = el('section', undefined, 'panel good');
   const table = el('table');
   const head = el('tr');
@@ -36,9 +36,9 @@ function showEvent({ event, guests }) {
   const wrap = el('div', undefined, 'table');
   wrap.append(table);
   box.append(
-    el('h2', 'File looks good'),
+    el('h2', 'Invites are going out'),
     el('p', `${event.event_id} · ${event.event_name} · ${guests.length} guest(s) · ${event.venue_capacity} seats`),
-    el('p', `Result goes to ${event.host_email}. Reminder after ${event.reminder_gap_minutes} min; RSVPs close after ${event.rsvp_window_minutes} min.`, 'mute'),
+    el('p', `RSVPs close at ${new Date(closesAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST. The final headcount will be emailed to ${event.host_email}. Silent guests get up to two reminders, ${event.reminder_gap_minutes} min apart.`, 'mute'),
     wrap,
   );
   result.replaceChildren(box);

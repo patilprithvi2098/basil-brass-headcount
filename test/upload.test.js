@@ -14,9 +14,8 @@ const post = (bytes) => {
 };
 
 test('the official template is accepted', async () => {
-  const res = await post(template);
-  assert.equal(res.status, 200);
-  const data = await res.json();
+  const data = validate(await sheets()); // validate only: the API would store it and email the guest
+  assert.deepEqual(data.errors, []);
   assert.equal(data.event.venue_capacity, 60);
   assert.deepEqual(data.guests, [{ guest_id: 'G001', name: 'Neha Joshi', email: 'neha.joshi@example.com', vip: true }]);
 });
