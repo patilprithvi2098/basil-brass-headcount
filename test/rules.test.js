@@ -33,10 +33,12 @@ test('reminders: at most two, spaced by the gap, never after close', () => {
   const event = { created_at: t(0), gap_min: 15, closes_at: t(45) };
   assert.equal(reminderDue(g('G1'), event, t(10)), null);
   assert.equal(reminderDue(g('G1'), event, t(15)), 'reminder1');
-  assert.equal(reminderDue(g('G1', { reminders: 1 }), event, t(29)), null);
-  assert.equal(reminderDue(g('G1', { reminders: 1 }), event, t(30)), 'reminder2');
+  assert.equal(reminderDue(g('G1', { reminders: 1, last_reminder_at: t(15) }), event, t(29)), null);
+  assert.equal(reminderDue(g('G1', { reminders: 1, last_reminder_at: t(15) }), event, t(30)), 'reminder2');
+  // a late first reminder (timer outage) still leaves a full gap before the second
+  assert.equal(reminderDue(g('G1', { reminders: 1, last_reminder_at: t(28) }), event, t(30)), null);
   assert.equal(reminderDue(g('G1', { reminders: 2 }), event, t(44)), null);
-  assert.equal(reminderDue(g('G1', { reminders: 1 }), event, t(45)), null);
+  assert.equal(reminderDue(g('G1', { reminders: 1, last_reminder_at: t(30) }), event, t(45)), null);
   assert.equal(reminderDue(g('G1', { state: 'unclear' }), event, t(20)), null);
 });
 
@@ -71,4 +73,11 @@ test('final report has one line per guest, total and dietary counts', () => {
   assert.equal(report.split('\n').slice(0, 3).join('\n'), 'G001 | ATTENDING | 2\nG002 | DECLINED | 0\nG010 | ATTENDING | 1');
   assert.match(report, /Total headcount: 3/);
   assert.match(report, /Vegetarian: 3\nNut allergy: 1/);
+});
+
+test('quoted history is removed, including Gmail\'s wrapped "On ... wrote:" line', async () => {
+  const { cleanReply } = await import('../lib/mail.js');
+  const reply = "Maybe, let me check.\n\nOn Tue, Dec 1, 2026 at 7:27 PM Basil & Brass Events <\nbasilbrass2@gmail.com> wrote:\n\n> Dear Maybe guest,\n> You are invited";
+  assert.equal(cleanReply(reply), 'Maybe, let me check.');
+  assert.equal(cleanReply('Yes!\n> quoted'), 'Yes!');
 });
