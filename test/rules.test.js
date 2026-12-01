@@ -24,7 +24,9 @@ test('declined and opted-out guests are never emailed again', () => {
   assert.equal(applyReply(g('G1'), { intent: 'no' }).send, undefined);
   assert.equal(applyReply(g('G1'), { intent: 'optout' }).update.state, 'optout');
   assert.equal(applyReply(g('G1', { state: 'optout' }), { intent: 'yes', companions: 0 }).update, undefined);
-  const changed = applyReply(g('G1', { state: 'no' }), { intent: 'yes', companions: 0 });
+  const declined = applyReply(g('G1'), { intent: 'no' });
+  assert.equal(declined.update.ever_declined, true);
+  const changed = applyReply(g('G1', declined.update), { intent: 'yes', companions: 0 });
   assert.equal(changed.update.state, 'yes');
   assert.equal(changed.send, null);
 });
