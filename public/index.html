@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basil &amp; Brass headcount</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@700&family=Instrument+Sans:wght@400;500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="logo">Basil &amp; Brass</div></header>
+<main>
+  <section class="panel">
+    <h1>Check your guest list</h1>
+    <p class="mute">Upload the Excel file with a Guests sheet and an Event sheet. This version only checks the file: no email is sent yet.</p>
+    <form id="form" novalidate>
+      <label for="file">Excel file (.xlsx)</label>
+      <input id="file" name="file" type="file" accept=".xlsx">
+      <div class="actions">
+        <button type="submit">Check file</button>
+        <a href="BasilBrass_Input_Template.xlsx" download>Download template</a>
+      </div>
+    </form>
+  </section>
+  <div id="result" role="status"></div>
+  <p class="note">The system never contacts the caterer.</p>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>

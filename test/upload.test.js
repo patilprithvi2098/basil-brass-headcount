@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import readExcelFile from 'read-excel-file/node';
+import { validate } from '../lib/validate.js';
+import upload from '../api/upload.js';
+
+const template = await readFile(new URL('../public/BasilBrass_Input_Template.xlsx', import.meta.url));
+const sheets = () => readExcelFile(template);
+const post = (bytes) => {
+  const body = new FormData();
+  if (bytes) body.append('file', new Blob([bytes]), 'in.xlsx');
+  return upload.fetch(new Request('http://x/api/upload', { method: 'POST', body }));
+};
+
+test('the official template is accepted', async () => {
+  const res = await post(template);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.event.venue_capacity, 60);
+  assert.deepEqual(data.guests, [{ guest_id: 'G001', name: 'Neha Joshi', email: 'neha.joshi@example.com', vip: true }]);
+});
+
+test('missing sheet, empty list, missing emails are named', async () => {
+  const [guests, event] = await sheets();
+  assert.match(validate([guests]).errors[0].message, /"Event" sheet is missing/);
+  assert.match(validate([{ ...guests, data: [guests.data[0]] }, event]).errors[0].message, /empty/);
+
+  const noEmail = { ...guests, data: [guests.data[0], ['G001', 'Neha', null, 'Yes']] };
+  assert.deepEqual(validate([noEmail, event]).errors, [{ sheet: 'Guests', row: 2, message: 'email is empty.' }]);
+
+  const noHost = { ...event, data: [event.data[0], event.data[1].map((v, i) => (i === 3 ? null : v))] };
+  assert.match(validate([guests, noHost]).errors[0].message, /host_email is empty/);
+});
+
+test('nonsense values are rejected', async () => {
+  const [guests, event] = await sheets();
+  const bad = { ...guests, data: [guests.data[0], ['G001', 'A', 'a@b.com', 'maybe'], ['G001', 'B', 'not-an-email', 'No']] };
+  const badEvent = { ...event, data: [event.data[0], ['EV-01', 'Dinner', -5, 'h@x.com', 'soon', 1.5]] };
+  assert.equal(validate([bad, badEvent]).errors.length, 6);
+});
+
+test('non-Excel and missing files get a clear error, not a crash', async () => {
+  assert.equal((await post(Buffer.from('hello'))).status, 400);
+  assert.equal((await post(null)).status, 400);
+  assert.equal((await post(Buffer.alloc(1_100_000))).status, 413);
+});

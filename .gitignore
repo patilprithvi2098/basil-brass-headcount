@@ -1,0 +1,11 @@
+.env*
+node_modules/
+.vercel/
+docs/
+mesa-previews/
+CLAUDE.md
+DESIGN.md
+.claude/
+test-results/
+playwright-report/
+.DS_Store
