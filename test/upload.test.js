@@ -53,6 +53,22 @@ test('header spellings and VIP values a host might use are accepted', async () =
   assert.deepEqual(r.guests.map((g) => g.vip), [true, false, false]);
 });
 
+test('an old .xls copy of the template reads the same as the .xlsx', async () => {
+  const { read, write, utils } = await import('xlsx');
+  const xls = write(read(template, { type: 'buffer' }), { type: 'buffer', bookType: 'biff8' });
+  const { readWorkbook } = await import('../lib/workbook.js');
+  const fromXls = validate(await readWorkbook(xls));
+  assert.deepEqual(fromXls, validate(await sheets()));
+
+  // a broken .xls gets the same named error through the API (no Event sheet: nobody to email, nothing stored)
+  const book = read(template, { type: 'buffer' });
+  const guestsOnly = utils.book_new();
+  utils.book_append_sheet(guestsOnly, book.Sheets.Guests, 'Guests');
+  const res = await post(write(guestsOnly, { type: 'buffer', bookType: 'biff8' }));
+  assert.equal(res.status, 422);
+  assert.equal((await res.json()).errors[0].message, 'The "Event" sheet is missing.');
+});
+
 test('a bad file still names the host to tell, when the Event sheet allows it', async () => {
   const [guests, event] = await sheets();
   const r = validate([{ ...guests, data: [guests.data[0]] }, event]);

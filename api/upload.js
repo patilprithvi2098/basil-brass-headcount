@@ -1,4 +1,4 @@
-import readExcelFile from 'read-excel-file/node';
+import { readWorkbook } from '../lib/workbook.js';
 import { waitUntil } from '@vercel/functions';
 import { validate } from '../lib/validate.js';
 import { sql } from '../lib/db.js';
@@ -28,9 +28,9 @@ export default {
 
     let sheets;
     try {
-      sheets = await readExcelFile(Buffer.from(await file.arrayBuffer()));
+      sheets = await readWorkbook(Buffer.from(await file.arrayBuffer()));
     } catch {
-      return reject(400, 'This is not a readable .xlsx file.');
+      return reject(400, 'This is not a readable Excel file (.xlsx or .xls).');
     }
 
     // shortcut: one global daily cap; it also limits host emails sent for bad files

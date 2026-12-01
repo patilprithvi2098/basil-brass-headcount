@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test("empty submit sends nothing and says why", async ({ page }) => {
   const writes = countWrites(page, "/api/");
   await page.getByRole("button", { name: "Check file and send invites" }).click();
-  await expect(page.getByRole("status")).toContainText("Choose an .xlsx file first");
+  await expect(page.getByRole("status")).toContainText("Choose an Excel file");
   expect(writes.count).toBe(0);
 });
 
@@ -33,7 +33,7 @@ test("official template is accepted", async ({ page }) => {
 test("a non-Excel file gets a clear error", async ({ page }) => {
   await page.getByLabel("Excel file").setInputFiles(xlsx("notes.xlsx", Buffer.from("hello")));
   await page.getByRole("button", { name: "Check file and send invites" }).click();
-  await expect(page.getByRole("status")).toContainText("not a readable .xlsx file");
+  await expect(page.getByRole("status")).toContainText("not a readable Excel file");
   await expect(page.getByRole("status")).toContainText("No guest was emailed");
 });
 

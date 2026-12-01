@@ -245,7 +245,7 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (submit.disabled) return;
   const file = input.files[0];
-  if (!file) return showErrors([{ message: 'Choose an .xlsx file first.' }]);
+  if (!file) return showErrors([{ message: 'Choose an Excel file (.xlsx or .xls) first.' }]);
   if (file.size > 1_000_000) return showErrors([{ message: 'The file is larger than 1 MB.' }]);
   submit.disabled = true;
   result.replaceChildren(el('p', 'Checking the file…', 'note'));
