@@ -26,7 +26,8 @@ test("official template is accepted", async ({ page }) => {
   await page.getByLabel("Excel file").setInputFiles(TEMPLATE);
   await page.getByRole("button", { name: "Check file and send invites" }).click();
   await expect(page.getByRole("status")).toContainText("Invites are going out");
-  await expect(page.getByRole("cell", { name: "neha.joshi@example.com" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("EV-01 · Annual Client Dinner · 1 guest(s) · 60 seats");
+  await expect(page.getByRole("status")).toContainText("emailed to host@example.com");
 });
 
 test("a non-Excel file gets a clear error", async ({ page }) => {
